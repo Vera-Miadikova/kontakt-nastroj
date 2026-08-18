@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KONTAKT — měsíční kontrola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper-dim:#EDF1F0;
+    --ink:#1E2A4A;
+    --ink-soft:#5B6478;
+    --line:#DCE1E4;
+    --sage:#1E2A4A;
+    --sage-dim:#E4E8F1;
+    --clay:#C1483C;
+    --clay-dim:#F5DEDA;
+    --white:#FFFFFF;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper-dim);
+    color:var(--ink);
+    font-family:'Work Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px;}
+
+  /* ---- header / connection motif ---- */
+  header{
+    position:relative;
+    border-bottom:2px solid var(--sage);
+    padding-bottom:24px;
+    margin-bottom:28px;
+  }
+  .connection-motif{
+    position:absolute;top:2px;right:0;width:52px;height:52px;
+  }
+  .connection-motif svg{width:100%;height:100%;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--sage);
+    margin:0 0 8px;
+    font-weight:600;
+  }
+  h1{
+    font-family:'Poppins',sans-serif;
+    font-weight:700;
+    font-size:32px;
+    margin:0 0 6px;
+    letter-spacing:-.01em;
+    color:var(--ink);
+  }
+  .sub{color:var(--ink-soft);font-size:14.5px;max-width:62ch;line-height:1.55;}
+
+  /* ---- month controls ---- */
+  .controls{
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+    margin:26px 0 8px;
+  }
+  .month-field{display:flex;align-items:center;gap:8px;}
+  .month-field label{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  input[type=month]{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;padding:8px 10px;
+    border:1.5px solid var(--sage);border-radius:var(--radius);
+    background:var(--white);color:var(--ink);
+  }
+  .btn{
+    font-family:'Work Sans',sans-serif;font-weight:600;font-size:13.5px;
+    padding:9px 15px;border-radius:var(--radius);border:1.5px solid var(--sage);
+    background:var(--white);color:var(--sage);cursor:pointer;
+    transition:background .12s ease, color .12s ease, transform .05s ease;
+  }
+  .btn:hover{background:var(--sage);color:var(--white);}
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{background:var(--sage);color:var(--white);}
+  .btn.primary:hover{background:var(--clay);border-color:var(--clay);}
+  .btn.ghost{border-color:var(--line);color:var(--ink-soft);}
+  .btn.ghost:hover{background:var(--paper-dim);color:var(--ink);}
+  .btn.small{padding:6px 10px;font-size:12px;}
+
+  #status-banner{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+    padding:8px 12px;margin:10px 0 0;border-radius:var(--radius);
+    display:none;
+  }
+  #status-banner.show{display:inline-block;}
+  #status-banner.warn{background:var(--clay-dim);color:var(--clay);}
+
+  /* ---- summary strip ---- */
+  .summary{
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;
+    margin:30px 0 34px;
+  }
+  .summary-card{
+    border:1.5px solid var(--sage);border-radius:var(--radius);
+    background:var(--white);padding:18px 20px;
+  }
+  .summary-card.alert{border-color:var(--clay);}
+  .summary-top{display:flex;justify-content:space-between;align-items:baseline;}
+  .summary-label{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);
+  }
+  .summary-count{font-family:'Poppins',sans-serif;font-weight:600;font-size:28px;color:var(--ink);}
+  .summary-count .of{font-size:16px;color:var(--ink-soft);font-weight:400;font-family:'Work Sans',sans-serif;}
+  .summary-issues{margin-top:10px;font-size:13px;color:var(--clay);line-height:1.6;}
+  .summary-issues.ok{color:var(--sage);}
+
+  /* ---- sections ---- */
+  section.block{margin-bottom:44px;}
+  .block-head{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--sage);padding-bottom:10px;margin-bottom:14px;
+  }
+  .block-head h2{
+    font-family:'Poppins',sans-serif;font-size:20px;margin:0;font-weight:600;color:var(--ink);
+  }
+  .block-head .count{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+  }
+
+  table{width:100%;min-width:760px;border-collapse:collapse;}
+  thead th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);
+    padding:6px 8px;border-bottom:1.5px solid var(--line);
+  }
+  tbody tr{border-bottom:1px solid var(--line);}
+  tbody tr:hover{background:rgba(95,122,100,0.05);}
+  tbody td{padding:7px 8px;vertical-align:middle;}
+  tbody input[type=text], tbody input[type=number], tbody input[type=date]{
+    width:100%;border:1px solid transparent;background:transparent;
+    font-family:'Work Sans',sans-serif;font-size:14px;color:var(--ink);
+    padding:5px 6px;border-radius:var(--radius);
+  }
+  tbody input[type=number]{font-family:'IBM Plex Mono',monospace;}
+  tbody input:hover{border-color:var(--line);}
+  tbody input:focus{outline:none;border-color:var(--sage);background:var(--white);}
+  td.name-col input{font-weight:600;}
+  td.id-col input{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);}
+  td.status-col{text-align:center;width:46px;}
+  td.del-col{width:32px;text-align:center;}
+  tbody select{
+    width:100%;border:1px solid transparent;background:transparent;
+    font-family:'Work Sans',sans-serif;font-size:13.5px;color:var(--ink);
+    padding:5px 4px;border-radius:var(--radius);cursor:pointer;
+  }
+  tbody select:hover{border-color:var(--line);}
+  tbody select:focus{outline:none;border-color:var(--sage);background:var(--white);}
+
+  .check-toggle{
+    width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--white);cursor:pointer;display:inline-flex;
+    align-items:center;justify-content:center;font-size:14px;color:transparent;
+    transition:all .1s ease;
+  }
+  .check-toggle.on{background:var(--sage);border-color:var(--sage);color:var(--white);}
+
+  .match-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+    padding:4px 9px;border-radius:20px;display:inline-block;white-space:nowrap;
+  }
+  .match-pill.ok{background:var(--sage-dim);color:var(--sage);}
+  .match-pill.bad{background:var(--clay-dim);color:var(--clay);}
+
+  .del-btn{
+    background:none;border:none;color:var(--ink-soft);cursor:pointer;
+    font-size:15px;line-height:1;padding:4px;
+  }
+  .del-btn:hover{color:var(--clay);}
+
+  .add-row{margin-top:10px;}
+
+  .tier-hint{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+    margin:-4px 0 14px;
+  }
+
+  .gcal-panel{
+    border:1.5px solid var(--line);border-radius:var(--radius);
+    background:var(--white);padding:14px 16px;margin-bottom:14px;
+  }
+  .gcal-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .gcal-status{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+    padding:5px 10px;border-radius:20px;background:var(--paper-dim);color:var(--ink-soft);
+  }
+  .gcal-status.connected{background:var(--sage-dim);color:var(--sage);}
+  .gcal-setup{
+    margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:13.5px;line-height:1.7;color:var(--ink-soft);
+  }
+  .gcal-setup ol{margin:8px 0;padding-left:20px;}
+  .gcal-setup code{
+    background:var(--paper-dim);padding:1px 5px;border-radius:4px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink);
+  }
+  .gcal-setup .client-id-row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+  .gcal-setup input[type=text]{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;padding:7px 9px;
+    border:1.5px solid var(--line);border-radius:var(--radius);min-width:280px;
+    background:var(--paper-dim);color:var(--ink);
+  }
+  .gcal-warn{
+    background:var(--clay-dim);color:var(--clay);padding:8px 10px;border-radius:var(--radius);
+    font-size:12.5px;margin-top:10px;
+  }
+
+  .empty-note{
+    font-size:13.5px;color:var(--ink-soft);padding:16px 4px;font-style:italic;
+  }
+
+  footer{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);
+    border-top:1px solid var(--line);padding-top:14px;margin-top:20px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  @media (max-width:640px){
+    .summary{grid-template-columns:1fr;}
+    .connection-motif{display:none;}
+  }
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="connection-motif">
+      <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="28" r="27" fill="#1E2A4A"/>
+        <line x1="14" y1="24" x2="42" y2="24" stroke="#C1483C" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="14" y1="33" x2="42" y2="33" stroke="#C1483C" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="eyebrow">Poradna KONTAKT · vnitřní nástroj</p>
+    <h1>Měsíční kontrola</h1>
+    <p class="sub">Platby klientů (převodem na účet) a shoda evidence sezení terapeutů/tek s Google kalendářem. Kontrola se dělá vždy na začátku nového měsíce za měsíc předchozí.</p>
+  </header>
+
+  <div class="controls">
+    <div class="month-field">
+      <label for="month-picker">Kontrolovaný měsíc</label>
+      <input type="month" id="month-picker">
+    </div>
+    <button class="btn ghost" id="copy-prev">Načíst seznam z minulého měsíce</button>
+    <span id="status-banner"></span>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card" id="card-payments">
+      <div class="summary-top">
+        <span class="summary-label">Platby klientů</span>
+        <span class="summary-count" id="payments-count">0<span class="of">/0</span></span>
+      </div>
+      <div class="summary-issues ok" id="payments-issues">Zatím žádní klienti pro tento měsíc.</div>
+    </div>
+    <div class="summary-card" id="card-sessions">
+      <div class="summary-top">
+        <span class="summary-label">Sezení terapeutů</span>
+        <span class="summary-count" id="sessions-count">0<span class="of">/0</span></span>
+      </div>
+      <div class="summary-issues ok" id="sessions-issues">Zatím žádní terapeuti pro tento měsíc.</div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Platby klientů</h2>
+      <span class="count" id="clients-total-label">0 klientů</span>
+    </div>
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">Přišlo</th>
+          <th style="width:90px">ID klienta</th>
+          <th>Jméno</th>
+          <th>Příjmení</th>
+          <th style="width:170px">Typ terapie</th>
+          <th style="width:150px">Terapeut</th>
+          <th style="width:110px">Částka (Kč)</th>
+          <th style="width:140px">Datum přijetí</th>
+          <th>Poznámka</th>
+          <th class="del-col"></th>
+        </tr>
+      </thead>
+      <tbody id="clients-body"></tbody>
+    </table>
+    </div>
+    <datalist id="price-tiers">
+      <option value="600">STUDENT — snížená cena</option>
+      <option value="900">STUDENT</option>
+      <option value="1200">JUNIOR</option>
+      <option value="1500">SENIOR</option>
+      <option value="1000">Vstupní konzultace</option>
+    </datalist>
+    <p class="tier-hint">Ceníkové sazby: STUDENT 600/900 Kč · JUNIOR 1200 Kč · SENIOR 1500 Kč · vstupní konzultace 1000 Kč</p>
+    <button class="btn small add-row" id="add-client">+ Přidat klienta</button>
+  </section>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>Sezení terapeutů</h2>
+      <span class="count" id="therapists-total-label">0 terapeutů</span>
+    </div>
+
+    <div class="gcal-panel">
+      <div class="gcal-row">
+        <span class="gcal-status" id="gcal-status">Google kalendář: nepřipojeno</span>
+        <button class="btn small" id="gcal-connect">Připojit Google účet</button>
+        <button class="btn small ghost" id="gcal-fetch" disabled>Načíst počty ze kalendáře</button>
+        <button class="btn small ghost" id="gcal-setup-toggle">Jak nastavit?</button>
+      </div>
+      <div class="gcal-setup" id="gcal-setup" style="display:none;">
+        <strong>Jednorázové nastavení (dělá to jeden člověk z organizace):</strong>
+        <ol>
+          <li>V <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> vytvořte nový projekt a povolte <em>Google Calendar API</em>.</li>
+          <li>V sekci <em>Google Auth Platform</em> (dřívější „OAuth consent screen") na záložce <em>Audience</em> nastavte typ „Interní" (pokud máte Google Workspace pro kontakt-terapie.com) nebo „Externí" a v sekci Test users přidejte e-maily terapeutů jako testovací uživatele — u externího typu jim jinak Google přihlášení odmítne.</li>
+          <li>V sekci <em>Google Auth Platform → Clients</em> vytvořte <em>OAuth 2.0 Client ID</em> typu „Web application". Do <em>Authorized JavaScript origins</em> zadejte přesnou adresu, na které bude tento nástroj nahraný, bez lomítka na konci a bez cesty k souboru (např. <code>https://www.kontakt-terapie.com</code>) — nástroj musí být nahraný na webu, ne jen otevřený jako soubor v počítači.</li>
+          <li>Vygenerované Client ID vložte do pole níže — uloží se pro celou organizaci.</li>
+          <li>Ke každému terapeutovi v tabulce doplňte <strong>ID jeho Google kalendáře</strong> (obvykle jeho e-mail) a ať vám ho terapeut nasdílí s přístupem „Vidět všechny podrobnosti události" — nebo ať terapeuti zapisují sezení do jednoho sdíleného kalendáře KONTAKTu a vy sdílíte jeho ID všem řádkům.</li>
+        </ol>
+        <div class="client-id-row">
+          <input type="text" id="gcal-client-id" placeholder="Google OAuth Client ID (…apps.googleusercontent.com)">
+          <button class="btn small ghost" id="gcal-save-client-id">Uložit</button>
+        </div>
+        <div class="gcal-warn">Přístupový token se nikam neukládá a po zavření stránky zmizí — každý, kdo kontrolu dělá, se musí přihlásit svým Google účtem znovu. Nástroj čte kalendáře jen pro čtení (readonly).</div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Terapeut/ka</th>
+          <th style="width:110px">ID klienta</th>
+          <th style="width:170px">Google kalendář (ID)</th>
+          <th style="width:120px">Datum sezení</th>
+          <th style="width:120px">V evidenci</th>
+          <th style="width:110px">Shoda</th>
+          <th>Poznámka</th>
+          <th class="del-col"></th>
+        </tr>
+      </thead>
+      <tbody id="therapists-body"></tbody>
+    </table>
+    </div>
+    <button class="btn small add-row" id="add-therapist">+ Přidat terapeuta/ku</button>
+  </section>
+
+  <footer>
+    <span>Kontakt, z.s. · Lucemburská 1578/3, Vinohrady, Praha 3 · data se ukládají automaticky pro každý měsíc zvlášť</span>
+    <span id="save-indicator">uloženo</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const monthPicker = document.getElementById('month-picker');
+  const clientsBody = document.getElementById('clients-body');
+  const therapistsBody = document.getElementById('therapists-body');
+  const statusBanner = document.getElementById('status-banner');
+  const saveIndicator = document.getElementById('save-indicator');
+
+  let storageOK = true;
+  let state = { clients: [], therapists: [] };
+  let currentMonth = null;
+  let saveTimer = null;
+
+  const LS_PREFIX = 'kontakt-nastroj:';
+  async function storageGet(key){
+    try{
+      const r = await window.storage.get(key, true);
+      return r ? r.value : null;
+    }catch(e){
+      storageOK = false;
+      try{ return window.localStorage.getItem(LS_PREFIX + key); }
+      catch(e2){ return null; }
+    }
+  }
+  async function storageSet(key, value){
+    try{
+      await window.storage.set(key, value, true);
+    }catch(e){
+      storageOK = false;
+      try{ window.localStorage.setItem(LS_PREFIX + key, value); }
+      catch(e2){ /* localStorage unavailable too — data won't persist */ }
+    }
+  }
+
+  function uid(){ return 'id' + Math.random().toString(36).slice(2,9); }
+
+  function defaultMonth(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  }
+
+  function monthKey(m){ return 'kontakt-month:' + m; }
+
+  const DEFAULT_THERAPIST_NAMES = [
+    'Josef Hejný','Martin Beck Matuštík','Kateřina Novotná','Lucie Škavradová',
+    'Dina Podzimková','Kateřina Švarcová','Barbora Valentová Voráčová','Martin Helik',
+    'Pavel Svačina','Jiří Čonka','Andrea Erftemeijerová','Sára Slavíková',
+    'Žaneta Lyvrync','Josef Kučinský','Vojtěch Vacek','Eliška Pousková',
+    'Věra Miadiková','Martina Vrbová','Jana Mattas Horáčková','Lea Martoňáková',
+    'Miroslava Voborová','Marie Nosková','Petr Bezděk','Dominik Roztočil',
+    'Andrea Trebatická','Adéla Jonášová','Gabriela Trusinová','Antonín Hynek',
+    'Tereza Humešová','Klára Jašová'
+  ];
+
+  function makeDefaultTherapists(){
+    return DEFAULT_THERAPIST_NAMES.map(n => ({
+      id: uid(), name: n, clientId:'', calendarId:'', calendarSessions:'', recordedSessions:'', note:''
+    }));
+  }
+
+  async function loadMonth(m){
+    const raw = await storageGet(monthKey(m));
+    if(raw){
+      try{ state = JSON.parse(raw); }
+      catch(e){ state = { clients: [], therapists: [] }; }
+    } else {
+      state = { clients: [], therapists: makeDefaultTherapists() };
+    }
+    if(!state.clients) state.clients = [];
+    if(!state.therapists) state.therapists = [];
+    render();
+    if(!storageOK){
+      showBanner('Sdílené úložiště není dostupné — data se ukládají jen v tomto prohlížeči/počítači, kolegové na jiném zařízení je neuvidí.');
+    }
+  }
+
+  function showBanner(msg){
+    statusBanner.textContent = msg;
+    statusBanner.className = 'show warn';
+  }
+
+  function scheduleSave(){
+    saveIndicator.textContent = 'ukládám…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      await storageSet(monthKey(currentMonth), JSON.stringify(state));
+      saveIndicator.textContent = storageOK ? 'uloženo' : 'uloženo v tomto prohlížeči';
+    }, 350);
+  }
+
+  function render(){
+    renderClients();
+    renderTherapists();
+    renderSummary();
+  }
+
+  function renderClients(){
+    clientsBody.innerHTML = '';
+    document.getElementById('clients-total-label').textContent =
+      state.clients.length + (state.clients.length === 1 ? ' klient' : ' klientů');
+
+    if(state.clients.length === 0){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="10" class="empty-note">Zatím žádní klienti — přidejte je tlačítkem níže, nebo načtěte seznam z minulého měsíce.</td>';
+      clientsBody.appendChild(tr);
+      return;
+    }
+
+    const THERAPY_TYPES = ['', 'Individuální psychoterapie', 'Vstupní konzultace', 'Kurz / skupina', 'Jiné'];
+
+    state.clients.forEach(c => {
+      const tr = document.createElement('tr');
+
+      const tdStatus = document.createElement('td');
+      tdStatus.className = 'status-col';
+      const toggle = document.createElement('button');
+      toggle.className = 'check-toggle' + (c.received ? ' on' : '');
+      toggle.textContent = '✓';
+      toggle.title = c.received ? 'Platba přijata' : 'Platba nepřijata';
+      toggle.onclick = () => { c.received = !c.received; if(!c.received) c.receivedDate=''; renderClients(); renderSummary(); scheduleSave(); };
+      tdStatus.appendChild(toggle);
+      tr.appendChild(tdStatus);
+
+      tr.appendChild(makeTextCell(c, 'clientId', 'ID klienta', 'id-col'));
+      tr.appendChild(makeTextCell(c, 'name', 'Jméno', 'name-col'));
+      tr.appendChild(makeTextCell(c, 'surname', 'Příjmení', 'name-col'));
+
+      const tdType = document.createElement('td');
+      const typeSelect = document.createElement('select');
+      THERAPY_TYPES.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt;
+        o.textContent = opt || '— vybrat —';
+        if(c.therapyType === opt) o.selected = true;
+        typeSelect.appendChild(o);
+      });
+      typeSelect.onchange = () => { c.therapyType = typeSelect.value; scheduleSave(); };
+      tdType.appendChild(typeSelect);
+      tr.appendChild(tdType);
+
+      tr.appendChild(makeTextCell(c, 'therapist', 'Terapeut'));
+
+      const tdAmount = document.createElement('td');
+      const amountInput = document.createElement('input');
+      amountInput.type = 'number';
+      amountInput.placeholder = 'Kč';
+      amountInput.setAttribute('list', 'price-tiers');
+      amountInput.value = c.expectedAmount === undefined || c.expectedAmount === '' ? '' : c.expectedAmount;
+      amountInput.oninput = () => { c.expectedAmount = amountInput.value; scheduleSave(); };
+      tdAmount.appendChild(amountInput);
+      tr.appendChild(tdAmount);
+
+      const tdDate = document.createElement('td');
+      const dateInput = document.createElement('input');
+      dateInput.type = 'date';
+      dateInput.value = c.receivedDate || '';
+      dateInput.onchange = () => { c.receivedDate = dateInput.value; scheduleSave(); };
+      tdDate.appendChild(dateInput);
+      tr.appendChild(tdDate);
+
+      tr.appendChild(makeTextCell(c, 'note', 'Poznámka'));
+      tr.appendChild(makeDeleteCell(() => {
+        state.clients = state.clients.filter(x => x.id !== c.id);
+        renderClients(); renderSummary(); scheduleSave();
+      }));
+
+      clientsBody.appendChild(tr);
+    });
+  }
+
+  function renderTherapists(){
+    therapistsBody.innerHTML = '';
+    document.getElementById('therapists-total-label').textContent =
+      state.therapists.length + (state.therapists.length === 1 ? ' terapeut' : ' terapeutů');
+
+    if(state.therapists.length === 0){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="8" class="empty-note">Zatím žádní terapeuti — přidejte je tlačítkem níže, nebo načtěte seznam z minulého měsíce.</td>';
+      therapistsBody.appendChild(tr);
+      return;
+    }
+
+    state.therapists.forEach(t => {
+      const tr = document.createElement('tr');
+      tr.appendChild(makeTextCell(t, 'name', 'Jméno terapeuta/ky', 'name-col'));
+      tr.appendChild(makeTextCell(t, 'clientId', 'ID klienta', 'id-col'));
+      tr.appendChild(makeTextCell(t, 'calendarId', 'email@gmail.com', 'id-col'));
+      tr.appendChild(makeNumberCell(t, 'calendarSessions', '#'));
+      tr.appendChild(makeNumberCell(t, 'recordedSessions', '#'));
+
+      const tdMatch = document.createElement('td');
+      const cal = Number(t.calendarSessions) || 0;
+      const rec = Number(t.recordedSessions) || 0;
+      const hasAny = t.calendarSessions !== '' || t.recordedSessions !== '';
+      const pill = document.createElement('span');
+      if(!hasAny){
+        pill.className = 'match-pill';
+        pill.style.background = 'var(--paper-dim)';
+        pill.style.color = 'var(--ink-soft)';
+        pill.textContent = '—';
+      } else if(cal === rec){
+        pill.className = 'match-pill ok';
+        pill.textContent = 'Souhlasí';
+      } else {
+        pill.className = 'match-pill bad';
+        pill.textContent = (rec - cal > 0 ? '+' : '') + (rec - cal);
+      }
+      tdMatch.appendChild(pill);
+      tr.appendChild(tdMatch);
+
+      tr.appendChild(makeTextCell(t, 'note', 'Poznámka'));
+      tr.appendChild(makeDeleteCell(() => {
+        state.therapists = state.therapists.filter(x => x.id !== t.id);
+        renderTherapists(); renderSummary(); scheduleSave();
+      }));
+
+      therapistsBody.appendChild(tr);
+    });
+  }
+
+  function makeTextCell(obj, field, placeholder, cls){
+    const td = document.createElement('td');
+    if(cls) td.className = cls;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder || '';
+    input.value = obj[field] || '';
+    input.oninput = () => { obj[field] = input.value; scheduleSave(); };
+    input.addEventListener('blur', () => { renderSummary(); });
+    td.appendChild(input);
+    return td;
+  }
+
+  function makeNumberCell(obj, field, placeholder){
+    const td = document.createElement('td');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.placeholder = placeholder || '';
+    input.value = obj[field] === undefined || obj[field] === '' ? '' : obj[field];
+    input.oninput = () => {
+      obj[field] = input.value;
+      scheduleSave();
+      if(field === 'calendarSessions' || field === 'recordedSessions'){ renderTherapists(); }
+      renderSummary();
+    };
+    td.appendChild(input);
+    return td;
+  }
+
+  function makeDeleteCell(onDelete){
+    const td = document.createElement('td');
+    td.className = 'del-col';
+    const btn = document.createElement('button');
+    btn.className = 'del-btn';
+    btn.textContent = '✕';
+    btn.title = 'Odstranit řádek';
+    btn.onclick = onDelete;
+    td.appendChild(btn);
+    return td;
+  }
+
+  function renderSummary(){
+    const totalClients = state.clients.length;
+    const paidClients = state.clients.filter(c => c.received).length;
+    document.getElementById('payments-count').innerHTML = paidClients + '<span class="of">/' + totalClients + '</span>';
+    const missing = state.clients.filter(c => !c.received && c.name);
+    const issuesEl = document.getElementById('payments-issues');
+    const cardEl = document.getElementById('card-payments');
+    if(totalClients === 0){
+      issuesEl.className = 'summary-issues ok';
+      issuesEl.textContent = 'Zatím žádní klienti pro tento měsíc.';
+      cardEl.classList.remove('alert');
+    } else if(missing.length === 0){
+      issuesEl.className = 'summary-issues ok';
+      issuesEl.textContent = 'Všechny platby přijaty.';
+      cardEl.classList.remove('alert');
+    } else {
+      issuesEl.className = 'summary-issues';
+      issuesEl.textContent = 'Chybí platba od: ' + missing.map(c => c.name || '(bez jména)').join(', ');
+      cardEl.classList.add('alert');
+    }
+
+    const totalTherapists = state.therapists.length;
+    const matched = state.therapists.filter(t => (Number(t.calendarSessions)||0) === (Number(t.recordedSessions)||0));
+    document.getElementById('sessions-count').innerHTML = matched.length + '<span class="of">/' + totalTherapists + '</span>';
+    const mismatched = state.therapists.filter(t => (Number(t.calendarSessions)||0) !== (Number(t.recordedSessions)||0) && t.name);
+    const issuesEl2 = document.getElementById('sessions-issues');
+    const cardEl2 = document.getElementById('card-sessions');
+    if(totalTherapists === 0){
+      issuesEl2.className = 'summary-issues ok';
+      issuesEl2.textContent = 'Zatím žádní terapeuti pro tento měsíc.';
+      cardEl2.classList.remove('alert');
+    } else if(mismatched.length === 0){
+      issuesEl2.className = 'summary-issues ok';
+      issuesEl2.textContent = 'Evidence souhlasí s kalendářem u všech.';
+      cardEl2.classList.remove('alert');
+    } else {
+      issuesEl2.className = 'summary-issues';
+      issuesEl2.textContent = 'Neshoda u: ' + mismatched.map(t => t.name || '(bez jména)').join(', ');
+      cardEl2.classList.add('alert');
+    }
+  }
+
+  document.getElementById('add-client').onclick = () => {
+    state.clients.push({ id: uid(), clientId:'', name:'', surname:'', therapyType:'', therapist:'', expectedAmount:'', received:false, receivedDate:'', note:'' });
+    renderClients(); renderSummary(); scheduleSave();
+  };
+  document.getElementById('add-therapist').onclick = () => {
+    state.therapists.push({ id: uid(), name:'', clientId:'', calendarId:'', calendarSessions:'', recordedSessions:'', note:'' });
+    renderTherapists(); renderSummary(); scheduleSave();
+  };
+
+  document.getElementById('copy-prev').onclick = async () => {
+    const [y,m] = currentMonth.split('-').map(Number);
+    let py = y, pm = m - 1;
+    if(pm === 0){ pm = 12; py -= 1; }
+    const prevKey = monthKey(py + '-' + String(pm).padStart(2,'0'));
+    const raw = await storageGet(prevKey);
+    if(!raw){
+      showBanner('Pro předchozí měsíc nejsou uložená žádná data.');
+      return;
+    }
+    let prev;
+    try{ prev = JSON.parse(raw); } catch(e){ showBanner('Data z minulého měsíce se nepodařilo načíst.'); return; }
+    const existingClientNames = new Set(state.clients.map(c => c.name + '|' + (c.surname||'')));
+    const existingTherapistNames = new Set(state.therapists.map(t => t.name));
+    (prev.clients || []).forEach(c => {
+      if(!existingClientNames.has(c.name + '|' + (c.surname||''))){
+        state.clients.push({
+          id: uid(),
+          clientId: c.clientId || '',
+          name: c.name,
+          surname: c.surname || '',
+          therapyType: c.therapyType || '',
+          therapist: c.therapist || '',
+          expectedAmount: c.expectedAmount || '',
+          received:false, receivedDate:'', note:''
+        });
+      }
+    });
+    (prev.therapists || []).forEach(t => {
+      if(!existingTherapistNames.has(t.name)){
+        state.therapists.push({ id: uid(), name: t.name, clientId: t.clientId || '', calendarId: t.calendarId || '', calendarSessions:'', recordedSessions:'', note:'' });
+      }
+    });
+    render();
+    scheduleSave();
+    statusBanner.className = '';
+  };
+
+  monthPicker.onchange = () => {
+    currentMonth = monthPicker.value;
+    loadMonth(currentMonth);
+  };
+
+  // ---- Google Calendar integration ----
+  const GCAL_CLIENT_ID_KEY = 'kontakt-gcal-client-id';
+  const gcalStatusEl = document.getElementById('gcal-status');
+  const gcalConnectBtn = document.getElementById('gcal-connect');
+  const gcalFetchBtn = document.getElementById('gcal-fetch');
+  const gcalSetupToggle = document.getElementById('gcal-setup-toggle');
+  const gcalSetupPanel = document.getElementById('gcal-setup');
+  const gcalClientIdInput = document.getElementById('gcal-client-id');
+  const gcalSaveClientIdBtn = document.getElementById('gcal-save-client-id');
+
+  let gcalTokenClient = null;
+  let gcalAccessToken = null;
+  let gcalCurrentClientId = null;
+
+  gcalSetupToggle.onclick = () => {
+    gcalSetupPanel.style.display = gcalSetupPanel.style.display === 'none' ? 'block' : 'none';
+  };
+
+  function setGcalStatus(connected){
+    gcalStatusEl.textContent = 'Google kalendář: ' + (connected ? 'připojeno' : 'nepřipojeno');
+    gcalStatusEl.classList.toggle('connected', connected);
+    gcalFetchBtn.disabled = !connected;
+  }
+
+  function initGcalTokenClient(clientId){
+    if(!window.google || !google.accounts || !google.accounts.oauth2){
+      showBanner('Knihovna Google se ještě nenačetla — zkuste to prosím za chvíli znovu.');
+      return null;
+    }
+    return google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/calendar.readonly',
+      callback: (resp) => {
+        if(resp.error){
+          showBanner('Přihlášení ke Google se nezdařilo (' + resp.error + '). Zkontrolujte Client ID a Authorized JavaScript origins v Google Cloud Console.');
+          setGcalStatus(false);
+          return;
+        }
+        gcalAccessToken = resp.access_token;
+        setGcalStatus(true);
+        statusBanner.className = '';
+      }
+    });
+  }
+
+  gcalSaveClientIdBtn.onclick = async () => {
+    const val = gcalClientIdInput.value.trim();
+    if(!val){ return; }
+    await storageSet(GCAL_CLIENT_ID_KEY, val);
+    showBanner('Client ID uloženo.');
+  };
+
+  gcalConnectBtn.onclick = () => {
+    const clientId = gcalClientIdInput.value.trim();
+    if(!clientId){
+      showBanner('Nejprve v „Jak nastavit?" vyplňte Google OAuth Client ID.');
+      gcalSetupPanel.style.display = 'block';
+      return;
+    }
+    if(!gcalTokenClient || gcalCurrentClientId !== clientId){
+      gcalTokenClient = initGcalTokenClient(clientId);
+      gcalCurrentClientId = clientId;
+    }
+    if(gcalTokenClient) gcalTokenClient.requestAccessToken();
+  };
+
+  async function fetchEventCount(calendarId, timeMinISO, timeMaxISO){
+    const url = 'https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(calendarId) +
+      '/events?timeMin=' + encodeURIComponent(timeMinISO) +
+      '&timeMax=' + encodeURIComponent(timeMaxISO) +
+      '&singleEvents=true&maxResults=2500';
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + gcalAccessToken } });
+    if(!res.ok){
+      let msg = 'HTTP ' + res.status;
+      try{ const err = await res.json(); if(err.error && err.error.message) msg = err.error.message; }catch(e){}
+      throw new Error(msg);
+    }
+    const data = await res.json();
+    return (data.items || []).length;
+  }
+
+  gcalFetchBtn.onclick = async () => {
+    if(!gcalAccessToken){
+      showBanner('Nejdřív se připojte ke Google účtu.');
+      return;
+    }
+    const withCalendar = state.therapists.filter(t => t.calendarId);
+    if(withCalendar.length === 0){
+      showBanner('Žádný terapeut nemá vyplněné ID Google kalendáře.');
+      return;
+    }
+    gcalFetchBtn.textContent = 'Načítám…';
+    gcalFetchBtn.disabled = true;
+
+    const [y, m] = currentMonth.split('-').map(Number);
+    const timeMin = new Date(Date.UTC(y, m - 1, 1)).toISOString();
+    const timeMax = new Date(Date.UTC(y, m, 1)).toISOString();
+
+    let ok = 0, failed = 0;
+    for(const t of withCalendar){
+      try{
+        const count = await fetchEventCount(t.calendarId, timeMin, timeMax);
+        t.calendarSessions = String(count);
+        ok++;
+      }catch(e){
+        t.note = (t.note ? t.note + ' | ' : '') + 'Chyba načtení kalendáře: ' + e.message;
+        failed++;
+      }
+    }
+
+    renderTherapists();
+    renderSummary();
+    scheduleSave();
+    gcalFetchBtn.textContent = 'Načíst počty ze kalendáře';
+    gcalFetchBtn.disabled = false;
+    showBanner('Načteno ' + ok + ' kalendářů' + (failed ? ', ' + failed + ' se nepodařilo (viz poznámky u řádků).' : '.'));
+  };
+
+  (async () => {
+    const savedClientId = await storageGet(GCAL_CLIENT_ID_KEY);
+    if(savedClientId){ gcalClientIdInput.value = savedClientId; }
+  })();
+
+  currentMonth = defaultMonth();
+  monthPicker.value = currentMonth;
+  loadMonth(currentMonth);
+})();
+</script>
+</body>
+</html>
